@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gestion des Stagiaires et Absences</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <!-- en tete -->
+    <header class="header">
+      <div class="header-content">
+        <h1>Gestion des Stagiaires</h1>
+        <p class="subtitle">Systeme de Suivi Presentiel</p>
+      </div>
+    </header>
+
+    <!-- navigation -->
+    <nav class="nav">
+    <button class="nav-btn active" data-page="stagiaires">Stagiaires</button>
+    <button class="nav-btn" data-page="seances">Seances</button>
+    <button class="nav-btn" data-page="presences">Presences</button>
+    <button class="nav-btn" data-page="statistiques">Statistiques</button>
+    </nav>
+
+    <!-- conteneur principal -->
+    <main class="main-content">
+
+        <!-- page stagiaires -->
+        <section id="page-stagiaires" class="page active">
+          <div class="page-header">
+            <h2>Liste des Stagiaires</h2>
+            <button class="btn btn-primary" onclick="ouvrirFormulaireStagiaire()">+ Ajouter</button>
+          </div>
+
+            <!-- recherche -->
+            <div class="search-bar">
+                <input type="text" id="recherche-stagiaire" placeholder="Rechercher par nom ou prenom..." oninput="filtrerStagiaires()">
+                <select id="filtre-groupe" onchange="filtrerStagiaires()"><option value="">Tous les groupes</option><option value="Groupe A">Groupe A</option><option value="Groupe B">Groupe B</option><option value="Groupe C">Groupe C</option></select>
+                <select id="filtre-statut" onchange="filtrerStagiaires()"><option value="">Tous les statuts</option><option value="actif">Actif</option><option value="inactif">Inactif</option></select>
+            </div>
+
+            <div class="table-container">
+                <table id="table-stagiaires">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Prenom</th>
+                            <th>Email</th>
+                            <th>Telephone</th>
+                            <th>Groupe</th>
+                            <th>Statut</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-stagiaires">
+                        <!-- les donner seront afficher ici -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- seances -->
+        <section id="page-seances" class="page">
+            <div class="page-header">
+                <h2>Gestion des Seances</h2>
+                <button class="btn btn-primary" onclick="ouvrirFormulaireSeance()">+ Ajouter</button>
+          </div>
+
+            <!-- liste des seance -->
+            <div class="table-container">
+                <table id="table-seances">
+                    <thead>
+                        <tr>
+                            <th>Date</th>
+                            <th>Heure</th>
+                            <th>Module</th>
+                            <th>Formateur</th>
+                            <th>Salle</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-seances">
+                        <!-- les seance seront afficher ici -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+        <!-- page presences -->
+        <section id="page-presences" class="page">
+            <div class="page-header">
+                <h2>Gestion des Presences</h2>
+            </div>
+
+            <!-- selection de la seance -->
+            <div class="presence-controls">
+                <label for="select-seance">Choisir une seance :</label>
+                <select id="select-seance" onchange="chargerPresenceSeance()">
+                    <option value="">-- Selectionner une seance --</option>
+                </select>
+                <div class="presence-bulk-actions">
+                    <button class="btn btn-success" onclick="marquerTous('present')">Tous presents</button>
+                    <button class="btn btn-danger" onclick="marquerTous('absent')">Tous absents</button>
+                </div>
+            </div>
+
+            <!-- tableau presence -->
+            <div class="table-container" id="presence-table-container" style="display:none;">
+                <table id="table-presences">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Prenom</th>
+                            <th>Groupe</th>
+                            <th>Statut</th>
+                            <th>Motif</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-presences">
+                        <!-- les presence seront afficher ici -->
+                    </tbody>
+                </table>
+                <button class="btn btn-primary" onclick="sauvegarderPresences()" style="margin-top: 15px;">Enregistrer</button>
+            </div>
+        </section>
+
+        <!-- page statistiques -->
+        <section id="page-statistiques" class="page">
+            <div class="page-header">
+                <h2>Statistiques</h2>
+            </div>
+
+            <!-- stats -->
+            <div class="stats-cards">
+                <div class="stat-card">
+                    <h3>Total Stagiaires</h3>
+                    <p class="stat-number" id="stat-total">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Taux de Presence</h3>
+                    <p class="stat-number" id="stat-taux">0%</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Total Absences</h3>
+                    <p class="stat-number" id="stat-absences">0</p>
+                </div>
+                <div class="stat-card">
+                    <h3>Seances Programmees</h3>
+                    <p class="stat-number" id="stat-seances">0</p>
+                </div>
+            </div>
+
+            <!-- detail par stagiare -->
+            <h3 class="section-title">Detail par Stagiaire</h3>
+            <div class="table-container">
+                <table id="table-statistiques">
+                    <thead>
+                        <tr>
+                            <th>Nom</th>
+                            <th>Prenom</th>
+                            <th>Seances Total</th>
+                            <th>Presences</th>
+                            <th>Absences</th>
+                            <th>Justifiees</th>
+                            <th>Taux %</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tbody-statistiques">
+                        <!-- les statistique seront afficher ici -->
+                    </tbody>
+                </table>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- modale stagiare -->
+    <div id="modal-stagiaire" class="modal">
+        <div class="modal-content">
+          <div class="modal-header">
+            <h3 id="modal-stagiaire-titre">Ajouter un Stagiaire</h3>
+            <button class="modal-close" onclick="fermerModal('modal-stagiaire')">&times;</button>
+          </div>
+            <form id="form-stagiaire" onsubmit="soumettreStagiaire(event)">
+                <input type="hidden" id="stagiaire-id">
+                <!-- jai rajouter le formulaire comme ca -->
+                <div class="form-group">
+                    <label for="stagiaire-nom">Nom *</label>
+                    <input type="text" id="stagiaire-nom" required>
+                </div>
+                <div class="form-group">
+                    <label for="stagiaire-prenom">Prenom *</label>
+                    <input type="text" id="stagiaire-prenom" required>
+                </div>
+                <div class="form-group">
+                    <label for="stagiaire-email">Email *</label>
+                    <input type="email" id="stagiaire-email" required>
+                </div>
+                <div class="form-group">
+                    <label for="stagiaire-telephone">Telephone</label>
+                    <input type="text" id="stagiaire-telephone">
+                </div>
+                <div class="form-group">
+                    <label for="stagiaire-naissance">Date de naissance</label>
+                    <input type="date" id="stagiaire-naissance">
+                </div>
+                <div class="form-group">
+                    <label for="stagiaire-groupe">Groupe</label>
+                    <select id="stagiaire-groupe">
+                        <option value="Groupe A">Groupe A</option>
+                        <option value="Groupe B">Groupe B</option>
+                        <option value="Groupe C">Groupe C</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="stagiaire-statut">Statut</label>
+                    <select id="stagiaire-statut">
+                        <option value="actif">Actif</option>
+                        <option value="inactif">Inactif</option>
+                    </select>
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="fermerModal('modal-stagiaire')">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- modale seance -->
+    <div id="modal-seance" class="modal">
+      <div class="modal-content">
+      <div class="modal-header">
+        <h3 id="modal-seance-titre">Ajouter une Seance</h3>
+        <button class="modal-close" onclick="fermerModal('modal-seance')">&times;</button>
+      </div>
+            <form id="form-seance" onsubmit="soumettreSeance(event)">
+                <input type="hidden" id="seance-id">
+                <div class="form-group">
+                    <label for="seance-date">Date *</label>
+                    <input type="date" id="seance-date" required>
+                </div>
+                <div class="form-group">
+                    <label for="seance-debut">Heure de debut *</label>
+                    <input type="time" id="seance-debut" required>
+                </div>
+                <div class="form-group">
+                    <label for="seance-fin">Heure de fin *</label>
+                    <input type="time" id="seance-fin" required>
+                </div>
+                <div class="form-group">
+                    <label for="seance-module">Module *</label>
+                    <select id="seance-module" required>
+                        <option value="">-- Choisir --</option>
+                        <option value="JavaScript">JavaScript</option>
+                        <option value="HTML/CSS">HTML/CSS</option>
+                        <option value="Base de donnees">Base de donnees</option>
+                        <option value="PHP">PHP</option>
+                        <option value="Framework">Framework</option>
+                        <option value="Projet">Projet</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="seance-formateur">Formateur *</label>
+                    <input type="text" id="seance-formateur" required>
+                </div>
+                <div class="form-group">
+                    <label for="seance-salle">Salle</label>
+                    <input type="text" id="seance-salle">
+                </div>
+                <div class="form-actions">
+                    <button type="button" class="btn btn-secondary" onclick="fermerModal('modal-seance')">Annuler</button>
+                    <button type="submit" class="btn btn-primary">Enregistrer</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- confirmation -->
+    <div id="modal-confirm" class="modal">
+        <div class="modal-content modal-small">
+            <div class="modal-header">
+                <h3>Confirmation</h3>
+                <button class="modal-close" onclick="fermerModal('modal-confirm')">&times;</button>
+      </div>
+            <p id="confirm-message">Etes-vous sur ?</p>
+            <div class="form-actions">
+                <button class="btn btn-secondary" onclick="fermerModal('modal-confirm')">Annuler</button>
+                <button class="btn btn-danger" id="confirm-btn" onclick="">Confirmer</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- indicateur de sauvegarde -->
+    <div id="save-indicator" class="save-indicator">Sauvegarde...</div>
+
+    <script>
+// application gestion des stagiare et absences
+// fait le moi meme avec du javascript
+
+// donner global de l'application
+let appState = {
+    stagiaires: [],
+    seances: [],
+    absences: {},
+    config: {
+        // les motif d'absence possible
+        motifs: ['Maladie', 'Rendez-vous medical', 'Raisons familiales',
+                 'Convocation administrative', 'Transport', 'Autre'],
+        promotion: 'Developpement Digital - 2024'
+    },
+    lastExport: null
+};
+
+// compteur pour les id unique
+let nextStagiaireId = 1;
+let nextSeanceId = 1;
+
+// quand la page est charger on initialise tout
+document.addEventListener('DOMContentLoaded', function() {
+    chargerDonnees();
+    initialiserNavigation();
+    afficherStagiaires();
+    afficherSeances();
+    mettreAJourSelectSeances();
+    console.log('application initialiser avec succes');
+});
+
+// charge les donner depuis le localStorage
+function chargerDonnees() {
+    let data = localStorage.getItem('gestionStagiaires2');
+    if (data) {
+        // on recupere les donner sauvegarder
+        appState = JSON.parse(data);
+        // on recupere les dernier id pour pas avoir des doublon
+        nextStagiaireId = appState.stagiaires.length + 1;
+        nextSeanceId = appState.seances.length + 1;
+    } else {
+        // si ya pas de donner on ajoute des stagiare par defaut pour tester
+        ajouterDonneesExemple();
+    }
+}
+
+// sauvegarde les donner dans le localStorage
+function sauvegarderDonnees() {
+    localStorage.setItem('gestionStagiaires2', JSON.stringify(appState));
+    afficherIndicateurSauvegarde();
+}
+
+// affiche le petit message de sauvegarde en bas
+function afficherIndicateurSauvegarde() {
+    let indicator = document.getElementById('save-indicator');
+    indicator.classList.add('show');
+    indicator.textContent = 'Sauvegarde effectuer !';
+    // apres 2 seconde on le cache
+    setTimeout(function() {
+        indicator.classList.remove('show');
+    }, 2000);
+}
+
+// ajouter des donner d'exemple pour commencer
+function ajouterDonneesExemple() {
+    appState.stagiaires = [
+        { id: 1, nom: 'DEMO', prenom: 'Etudiant 1', email: 'etudiant1@example.test',
+          telephone: '0000000001', dateNaissance: '2001-03-15',
+          groupe: 'Groupe A', statut: 'actif' },
+        { id: 2, nom: 'DEMO', prenom: 'Etudiant 2', email: 'etudiant2@example.test',
+          telephone: '0000000002', dateNaissance: '2002-07-22',
+          groupe: 'Groupe A', statut: 'actif' },
+        { id: 3, nom: 'DEMO', prenom: 'Etudiant 3', email: 'etudiant3@example.test',
+          telephone: '0000000003', dateNaissance: '2001-11-08',
+          groupe: 'Groupe B', statut: 'actif' },
+        { id: 4, nom: 'DEMO', prenom: 'Etudiant 4', email: 'etudiant4@example.test',
+          telephone: '0000000004', dateNaissance: '2002-01-30',
+          groupe: 'Groupe B', statut: 'actif' },
+        { id: 5, nom: 'DEMO', prenom: 'Etudiant 5', email: 'etudiant5@example.test',
+          telephone: '0000000005', dateNaissance: '2001-09-12',
+          groupe: 'Groupe A', statut: 'inactif' },
+        { id: 6, nom: 'DEMO', prenom: 'Etudiant 6', email: 'etudiant6@example.test',
+          telephone: '0000000006', dateNaissance: '2000-05-25',
+          groupe: 'Groupe C', statut: 'actif' },
+        { id: 7, nom: 'DEMO', prenom: 'Etudiant 7', email: 'etudiant7@example.test',
+          telephone: '0000000007', dateNaissance: '2001-12-18',
+          groupe: 'Groupe C', statut: 'actif' },
+        { id: 8, nom: 'DEMO', prenom: 'Etudiant 8', email: 'etudiant8@example.test',
+          telephone: '0000000008', dateNaissance: '2002-04-03',
+          groupe: 'Groupe B', statut: 'actif' }
+    ];
+
+    appState.seances = [
+        { id: 1, date: '2024-09-02', heureDebut: '09:00', heureFin: '12:00',
+          module: 'JavaScript', formateur: 'Formateur 1', salle: 'Salle 101' },
+        { id: 2, date: '2024-09-03', heureDebut: '14:00', heureFin: '17:00',
+          module: 'HTML/CSS', formateur: 'Formateur 2', salle: 'Salle 102' },
+        { id: 3, date: '2024-09-04', heureDebut: '09:00', heureFin: '12:00',
+          module: 'Base de donnees', formateur: 'Formateur 1', salle: 'Salle 101' },
+        { id: 4, date: '2024-09-05', heureDebut: '09:00', heureFin: '12:00',
+          module: 'JavaScript', formateur: 'Formateur 1', salle: 'Salle 101' },
+        { id: 5, date: '2024-09-06', heureDebut: '14:00', heureFin: '17:00',
+          module: 'PHP', formateur: 'Formateur 3', salle: 'Salle 103' }
+    ];
+
+    // quelque absence d'exemple pour les premiere seance
+    appState.absences = {
+        '1': {
+            '1': { present: true, motif: null },
+            '2': { present: true, motif: null },
+            '3': { present: false, motif: 'Maladie' },
+            '4': { present: true, motif: null },
+            '5': { present: false, motif: null },
+            '6': { present: true, motif: null },
+            '7': { present: true, motif: null },
+            '8': { present: false, motif: 'Transport' }
+        },
+        '2': {
+            '1': { present: true, motif: null },
+            '2': { present: false, motif: 'Rendez-vous medical' },
+            '3': { present: true, motif: null },
+            '4': { present: true, motif: null },
+            '5': { present: false, motif: null },
+            '6': { present: true, motif: null },
+            '7': { present: false, motif: 'Maladie' },
+            '8': { present: true, motif: null }
+        },
+        '3': {
+            '1': { present: true, motif: null },
+            '2': { present: true, motif: null },
+            '3': { present: true, motif: null },
+            '4': { present: false, motif: 'Raisons familiales' },
+            '5': { present: true, motif: null },
+            '6': { present: true, motif: null },
+            '7': { present: true, motif: null },
+            '8': { present: true, motif: null }
+        },
+        '4': {
+            '1': { present: false, motif: 'Convocation administrative' },
+            '2': { present: true, motif: null },
+            '3': { present: true, motif: null },
+            '4': { present: true, motif: null },
+            '5': { present: false, motif: null },
+            '6': { present: true, motif: null },
+            '7': { present: true, motif: null },
+            '8': { present: true, motif: null }
+        }
+    };
+
+    nextStagiaireId = 9;
+    nextSeanceId = 6;
+    sauvegarderDonnees();
+}
+
+// gere le changement de page quand on clique sur les onglet
+function initialiserNavigation() {
+    let boutons = document.querySelectorAll('.nav-btn');
+    boutons.forEach(function(btn) {
+        btn.addEventListener('click', function() {
+            // enlever la class active de tout les bouton
+            boutons.forEach(function(b) { b.classList.remove('active'); });
+            // ajouter au bouton cliquer
+            btn.classList.add('active');
+            // cacher toute les pages
+            document.querySelectorAll('.page').forEach(function(p) {
+                p.classList.remove('active');
+            });
+            // afficher la page correspondante
+            let pageId = 'page-' + btn.getAttribute('data-page');
+            document.getElementById(pageId).classList.add('active');
+
+            // si on va sur les statistique on les recalcule
+            if (btn.getAttribute('data-page') == 'statistiques') {
+                calculerStatistiques();
+            }
+        });
+    });
+}
+
+// affiche les stagiare dans le tableau
+function afficherStagiaires(listeStagiaires) {
+    let tbody = document.getElementById('tbody-stagiaires');
+    let stagiaires = listeStagiaires || appState.stagiaires;
+
+    // si ya pas de stagiare on affiche un message
+    if (stagiaires.length == 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-message">' +
+            '<p>Aucun stagiare trouve</p></td></tr>';
+        return;
+    }
+
+    let html = '';
+    // on parcour tout les stagiare pour les afficher
+    stagiaires.forEach(function(s) {
+        let badgeClass = s.statut == 'actif' ? 'badge-actif' : 'badge-inactif';
+        html += '<tr>';
+        html += '<td>' + s.nom + '</td>';
+        html += '<td>' + s.prenom + '</td>';
+        html += '<td>' + s.email + '</td>';
+        html += '<td>' + (s.telephone || '-') + '</td>';
+        html += '<td>' + s.groupe + '</td>';
+        html += '<td><span class="badge ' + badgeClass + '">' + s.statut + '</span></td>';
+        html += '<td class="action-btns">';
+        html += '<button class="btn btn-primary btn-sm" onclick="modifierStagiaire(' + s.id + ')">Modifier</button>';
+        html += '<button class="btn btn-danger btn-sm" onclick="supprimerStagiaire(' + s.id + ')">Supprimer</button>';
+        html += '</td>';
+        html += '</tr>';
+    });
+    tbody.innerHTML = html;
+}
+
+// filtre les stagiare par recherche et par groupe et statut
+function filtrerStagiaires() {
+    let recherche = document.getElementById('recherche-stagiaire').value.toLowerCase();
+    let groupe = document.getElementById('filtre-groupe').value;
+    let statut = document.getElementById('filtre-statut').value;
+
+    let resultat = appState.stagiaires.filter(function(s) {
+        // verifie si le nom ou prenom contient la recherche
+        let matchRecherche = s.nom.toLowerCase().indexOf(recherche) != -1 ||
+                             s.prenom.toLowerCase().indexOf(recherche) != -1;
+        let matchGroupe = groupe == '' || s.groupe == groupe;
+        let matchStatut = statut == '' || s.statut == statut;
+        // au debut jai utiliser || au lieu de && ici mais ca marchai pas
+        // alors jai corriger avec &&
+        return matchRecherche && matchGroupe && matchStatut;
+    });
+
+    afficherStagiaires(resultat);
+}
+
+// ouvre le formulaire pour ajouter un nouveau stagiare
+function ouvrirFormulaireStagiaire() {
+    document.getElementById('modal-stagiaire-titre').textContent = 'Ajouter un Stagiaire';
+    document.getElementById('form-stagiaire').reset();
+    document.getElementById('stagiaire-id').value = '';
+    ouvrirModal('modal-stagiaire');
+}
+
+// recupere les info du stagiare et les met dans le formulaire pour modifier
+function modifierStagiaire(id) {
+    let stagiaire = appState.stagiaires.find(function(s) { return s.id == id; });
+    if (!stagiaire) return;
+
+    document.getElementById('modal-stagiaire-titre').textContent = 'Modifier le Stagiaire';
+    document.getElementById('stagiaire-id').value = stagiaire.id;
+    document.getElementById('stagiaire-nom').value = stagiaire.nom;
+    document.getElementById('stagiaire-prenom').value = stagiaire.prenom;
+    document.getElementById('stagiaire-email').value = stagiaire.email;
+    document.getElementById('stagiaire-telephone').value = stagiaire.telephone || '';
+    document.getElementById('stagiaire-naissance').value = stagiaire.dateNaissance || '';
+    document.getElementById('stagiaire-groupe').value = stagiaire.groupe;
+    document.getElementById('stagiaire-statut').value = stagiaire.statut;
+    ouvrirModal('modal-stagiaire');
+}
+
+// quand on valide le formulaire d'un stagiare
+function soumettreStagiaire(event) {
+    event.preventDefault();
+
+    let id = document.getElementById('stagiaire-id').value;
+    let nom = document.getElementById('stagiaire-nom').value;
+    let prenom = document.getElementById('stagiaire-prenom').value;
+    let email = document.getElementById('stagiaire-email').value;
+    let telephone = document.getElementById('stagiaire-telephone').value;
+    let dateNaissance = document.getElementById('stagiaire-naissance').value;
+    let groupe = document.getElementById('stagiaire-groupe').value;
+    let statut = document.getElementById('stagiaire-statut').value;
+
+    if (id) {
+        // modification d'un stagiare existant
+        let stagiaire = appState.stagiaires.find(function(s) { return s.id == id; });
+        if (stagiaire) {
+            stagiaire.nom = nom;
+            stagiaire.prenom = prenom;
+            stagiaire.email = email;
+            stagiaire.telephone = telephone;
+            stagiaire.dateNaissance = dateNaissance;
+            stagiaire.groupe = groupe;
+            stagiaire.statut = statut;
+        }
+    } else {
+        // ajout d'un nouveau stagiare
+        // jai pas encore verifier si le email exist deja mais ca marche quand meme
+        let nouveauStagiaire = {
+            id: nextStagiaireId++,
+            nom: nom,
+            prenom: prenom,
+            email: email,
+            telephone: telephone,
+            dateNaissance: dateNaissance,
+            groupe: groupe,
+            statut: statut
+        };
+        appState.stagiaires.push(nouveauStagiaire);
+    }
+
+    sauvegarderDonnees();
+    afficherStagiaires();
+    fermerModal('modal-stagiaire');
+}
+
+// demande confirmation avant de suprime un stagiare
+function supprimerStagiaire(id) {
+    let stagiaire = appState.stagiaires.find(function(s) { return s.id == id; });
+    if (!stagiaire) return;
+
+    afficherConfirmation(
+        'Voulez-vous vraiment supprimer ' + stagiaire.nom + ' ' + stagiaire.prenom + ' ?',
+        function() {
+            // supprime le stagiare de la liste
+            appState.stagiaires = appState.stagiaires.filter(function(s) {
+                return s.id != id;
+            });
+            // aussi supprimer ces absence
+            for (let key in appState.absences) {
+                delete appState.absences[key][id];
+            }
+            sauvegarderDonnees();
+            afficherStagiaires();
+        }
+    );
+}
+
+// affiche les seance dans le tableau
+function afficherSeances() {
+    let tbody = document.getElementById('tbody-seances');
+
+    if (appState.seances.length == 0) {
+        tbody.innerHTML = '<tr><td colspan="6" class="empty-message">' +
+            '<p>Aucune seance programme</p></td></tr>';
+        return;
+    }
+
+    // trie les seance par date
+    let seancesTriees = appState.seances.slice().sort(function(a, b) {
+        return new Date(a.date) - new Date(b.date);
+    });
+
+    let html = '';
+    seancesTriees.forEach(function(seance) {
+        // formatage de la date pour l'affichage
+        let dateObj = new Date(seance.date);
+        // jai mis getMonth + 1 parce que les mois commence a 0 en js
+        let dateFormatee = dateObj.getDate() + '/' + (dateObj.getMonth() + 1) + '/' + dateObj.getFullYear();
+        // jai essayer toLocaleDateString au debut mais ca marchai pas bien
+        html += '<tr>';
+        html += '<td>' + dateFormatee + '</td>';
+        html += '<td>' + seance.heureDebut + ' - ' + seance.heureFin + '</td>';
+        html += '<td>' + seance.module + '</td>';
+        html += '<td>' + seance.formateur + '</td>';
+        html += '<td>' + (seance.salle || '-') + '</td>';
+        html += '<td class="action-btns">';
+        html += '<button class="btn btn-primary btn-sm" onclick="modifierSeance(' + seance.id + ')">Modifier</button>';
+        html += '<button class="btn btn-danger btn-sm" onclick="supprimerSeance(' + seance.id + ')">Supprimer</button>';
+        html += '</td>';
+        html += '</tr>';
+    });
+    tbody.innerHTML = html;
+}
+
+// ouvre le formulaire pour ajouter une seance
+function ouvrirFormulaireSeance() {
+    document.getElementById('modal-seance-titre').textContent = 'Ajouter une Seance';
+    document.getElementById('form-seance').reset();
+    document.getElementById('seance-id').value = '';
+    ouvrirModal('modal-seance');
+}
+
+// recupere les info de la seance pour la modifier
+function modifierSeance(id) {
+    let seance = appState.seances.find(function(s) { return s.id == id; });
+    if (!seance) return;
+
+    document.getElementById('modal-seance-titre').textContent = 'Modifier la Seance';
+    document.getElementById('seance-id').value = seance.id;
+    document.getElementById('seance-date').value = seance.date;
+    document.getElementById('seance-debut').value = seance.heureDebut;
+    document.getElementById('seance-fin').value = seance.heureFin;
+    document.getElementById('seance-module').value = seance.module;
+    document.getElementById('seance-formateur').value = seance.formateur;
+    document.getElementById('seance-salle').value = seance.salle || '';
+    ouvrirModal('modal-seance');
+}
+
+// quand on valide le formulaire d'une seance
+function soumettreSeance(event) {
+    event.preventDefault();
+
+    let id = document.getElementById('seance-id').value;
+    let date = document.getElementById('seance-date').value;
+    let heureDebut = document.getElementById('seance-debut').value;
+    let heureFin = document.getElementById('seance-fin').value;
+    let module = document.getElementById('seance-module').value;
+    let formateur = document.getElementById('seance-formateur').value;
+    let salle = document.getElementById('seance-salle').value;
+
+    // jai pas mis de validation pour verifier que heure de fin est apres heure de debut
+    // ca sera pour la prochaine version
+
+    if (id) {
+        // modification seance existante
+        let seance = appState.seances.find(function(s) { return s.id == id; });
+        if (seance) {
+            seance.date = date;
+            seance.heureDebut = heureDebut;
+            seance.heureFin = heureFin;
+            seance.module = module;
+            seance.formateur = formateur;
+            seance.salle = salle;
+        }
+    } else {
+        // nouvelle seance
+        let nouvelleSeance = {
+            id: nextSeanceId++,
+            date: date,
+            heureDebut: heureDebut,
+            heureFin: heureFin,
+            module: module,
+            formateur: formateur,
+            salle: salle
+        };
+        appState.seances.push(nouvelleSeance);
+    }
+
+    sauvegarderDonnees();
+    afficherSeances();
+    mettreAJourSelectSeances();
+    fermerModal('modal-seance');
+}
+
+// supprime une seance avec confirmation
+function supprimerSeance(id) {
+    afficherConfirmation(
+        'Voulez-vous vraiment supprimer cette seance ?',
+        function() {
+            appState.seances = appState.seances.filter(function(s) {
+                return s.id != id;
+            });
+            // supprimer aussi les absence de cette seance
+            delete appState.absences[id];
+            sauvegarderDonnees();
+            afficherSeances();
+            mettreAJourSelectSeances();
+        }
+    );
+}
+
+// met a jour le select des seance dans la page presence
+function mettreAJourSelectSeances() {
+    let select = document.getElementById('select-seance');
+    let html = '<option value="">-- Selectionner une seance --</option>';
+
+    // trie par date
+    let seancesTriees = appState.seances.slice().sort(function(a, b) {
+        return new Date(a.date) - new Date(b.date);
+    });
+
+    seancesTriees.forEach(function(seance) {
+        let dateObj = new Date(seance.date);
+        let dateFormatee = dateObj.getDate() + '/' + (dateObj.getMonth() + 1) + '/' + dateObj.getFullYear();
+        let label = dateFormatee + ' - ' + seance.module + ' (' + seance.heureDebut + '-' + seance.heureFin + ')';
+        html += '<option value="' + seance.id + '">' + label + '</option>';
+    });
+
+    select.innerHTML = html;
+}
+
+// charge la liste des stagiare pour une seance donner
+function chargerPresenceSeance() {
+    let seanceId = document.getElementById('select-seance').value;
+    let container = document.getElementById('presence-table-container');
+    let tbody = document.getElementById('tbody-presences');
+
+    if (!seanceId) {
+        container.style.display = 'none';
+        return;
+    }
+
+    container.style.display = 'block';
+    // on recupere que les stagiare actif
+    let stagiairesActifs = appState.stagiaires.filter(function(s) {
+        return s.statut == 'actif';
+    });
+
+    // si ya pas de donner d'absence pour cette seance on initialise
+    if (!appState.absences[seanceId]) {
+        appState.absences[seanceId] = {};
+    }
+
+    let absencesSeance = appState.absences[seanceId];
+    let html = '';
+
+    stagiairesActifs.forEach(function(s) {
+        // verifie si le stagiare a deja un statut pour cette seance
+        let absenceData = absencesSeance[s.id] || { present: true, motif: null };
+        // jai utiliser == au lieu de === ici mais bon ca change rien en pratique
+        let selectedPresent = absenceData.present == true ? 'selected' : '';
+        let selectedAbsent = absenceData.present == false && !absenceData.motif ? 'selected' : '';
+        let selectedJustifie = absenceData.present == false && absenceData.motif ? 'selected' : '';
+        let motifValue = absenceData.motif || '';
+        // afficher ou cacher le champ motif
+        let motifDisplay = absenceData.present == false && absenceData.motif ? 'block' : 'none';
+
+        html += '<tr>';
+        html += '<td>' + s.nom + '</td>';
+        html += '<td>' + s.prenom + '</td>';
+        html += '<td>' + s.groupe + '</td>';
+        html += '<td>';
+        html += '<select class="statut-select" data-stagiaire-id="' + s.id + '" onchange="changerStatutPresence(this)">';
+        html += '<option value="present" ' + selectedPresent + '>Present</option>';
+        html += '<option value="absent" ' + selectedAbsent + '>Absent</option>';
+        html += '<option value="justifie" ' + selectedJustifie + '>Absent justifie</option>';
+        html += '</select>';
+        html += '</td>';
+        html += '<td>';
+        html += '<input type="text" class="motif-input" id="motif-' + s.id + '" placeholder="Motif..." value="' + motifValue + '" style="display:' + motifDisplay + '">';
+        html += '</td>';
+        html += '</tr>';
+    });
+
+    tbody.innerHTML = html;
+}
+
+// quand on change le statut d'un stagiare dans le tableau de presence
+function changerStatutPresence(selectElement) {
+    let stagiaireId = selectElement.getAttribute('data-stagiaire-id');
+    let motifInput = document.getElementById('motif-' + stagiaireId);
+
+    if (selectElement.value == 'justifie') {
+        motifInput.style.display = 'block';
+        motifInput.focus();
+    } else {
+        motifInput.style.display = 'none';
+        if (selectElement.value == 'absent') {
+            motifInput.value = '';
+        }
+    }
+}
+
+// marque tout les stagiare comme present ou absent
+function marquerTous(statut) {
+    let seanceId = document.getElementById('select-seance').value;
+    if (!seanceId) {
+        alert('Veuillez selectionner une seance avant.');
+        return;
+    }
+
+    let selects = document.querySelectorAll('.statut-select');
+    selects.forEach(function(select) {
+        if (statut == 'present') {
+            select.value = 'present';
+        } else {
+            select.value = 'absent';
+        }
+        changerStatutPresence(select);
+    });
+}
+
+// sauvegarde les presence pour la seance courant
+function sauvegarderPresences() {
+    let seanceId = document.getElementById('select-seance').value;
+    if (!seanceId) return;
+
+    let selects = document.querySelectorAll('.statut-select');
+    let absencesSeance = {};
+
+    selects.forEach(function(select) {
+        let stagiaireId = select.getAttribute('data-stagiaire-id');
+        let motifInput = document.getElementById('motif-' + stagiaireId);
+
+        if (select.value == 'present') {
+            absencesSeance[stagiaireId] = { present: true, motif: null };
+        } else if (select.value == 'justifie') {
+            absencesSeance[stagiaireId] = { present: false, motif: motifInput.value };
+        } else {
+            absencesSeance[stagiaireId] = { present: false, motif: null };
+        }
+    });
+
+    appState.absences[seanceId] = absencesSeance;
+    sauvegarderDonnees();
+    alert('Les presences ont ete enregistre avec succes !');
+}
+
+// calcul et affiche tout les statistique
+function calculerStatistiques() {
+    let totalStagiaires = appState.stagiaires.length;
+    let totalSeances = appState.seances.length;
+    let totalAbsences = 0;
+    let totalPresences = 0;
+    let totalEnregistrements = 0;
+
+    // compte les presence et absence
+    for (let seanceId in appState.absences) {
+        for (let stagiaireId in appState.absences[seanceId]) {
+            let data = appState.absences[seanceId][stagiaireId];
+            if (data.present) {
+                totalPresences++;
+            } else {
+                totalAbsences++;
+            }
+            totalEnregistrements++;
+        }
+    }
+
+    // calcule le taux de presence
+    // si totalEnregistrements est 0 on va avoir NaN
+    // jai pas gerer ce cas la mais cest rare que ya 0 seance
+    let tauxPresence = 0;
+    if (totalEnregistrements > 0) {
+        tauxPresence = Math.round((totalPresences / totalEnregistrements) * 100);
+    }
+
+    // affiche les carte
+    document.getElementById('stat-total').textContent = totalStagiaires;
+    document.getElementById('stat-taux').textContent = tauxPresence + '%';
+    document.getElementById('stat-absences').textContent = totalAbsences;
+    document.getElementById('stat-seances').textContent = totalSeances;
+
+    // maintenant le tableau detaille par stagiare
+    let tbody = document.getElementById('tbody-statistiques');
+
+    if (totalStagiaires == 0) {
+        tbody.innerHTML = '<tr><td colspan="7" class="empty-message">' +
+            '<p>Aucun stagiare</p></td></tr>';
+        return;
+    }
+
+    let html = '';
+    // tableau pour stocker les stats de chaque stagiare
+    let statsParStagiaire = [];
+
+    appState.stagiaires.forEach(function(s) {
+        let nbPresences = 0;
+        let nbAbsences = 0;
+        let nbJustifiees = 0;
+
+        // on parcour toute les seance pour compter
+        appState.seances.forEach(function(seance) {
+            let absenceData = appState.absences[seance.id] && appState.absences[seance.id][s.id];
+            if (absenceData) {
+                if (absenceData.present) {
+                    nbPresences++;
+                } else {
+                    nbAbsences++;
+                    if (absenceData.motif) {
+                        nbJustifiees++;
+                    }
+                }
+            }
+        });
+
+        let nbTotal = nbPresences + nbAbsences;
+        let taux = 0;
+        // si nbTotal = 0 on peut pas diviser mais ca arrive rarement
+        if (nbTotal > 0) {
+            taux = Math.round((nbPresences / nbTotal) * 100);
+        }
+
+        statsParStagiaire.push({
+            nom: s.nom,
+            prenom: s.prenom,
+            nbTotal: nbTotal,
+            nbPresences: nbPresences,
+            nbAbsences: nbAbsences,
+            nbJustifiees: nbJustifiees,
+            taux: taux
+        });
+    });
+
+    // trie par taux de presence croissant pour voir les pire en premier
+    statsParStagiaire.sort(function(a, b) {
+        return a.taux - b.taux;
+    });
+
+    statsParStagiaire.forEach(function(stat) {
+        // colorier le taux en fonction de la valeur
+        let tauxColor = '#16a34a'; // vert par defaut
+        if (stat.taux < 50) {
+            tauxColor = '#dc2626'; // rouge
+        } else if (stat.taux < 75) {
+            tauxColor = '#d97706'; // orange
+        }
+
+        html += '<tr>';
+        html += '<td>' + stat.nom + '</td>';
+        html += '<td>' + stat.prenom + '</td>';
+        html += '<td>' + stat.nbTotal + '</td>';
+        html += '<td>' + stat.nbPresences + '</td>';
+        html += '<td>' + stat.nbAbsences + '</td>';
+        html += '<td>' + stat.nbJustifiees + '</td>';
+        html += '<td style="color:' + tauxColor + '; font-weight:600;">' + stat.taux + '%</td>';
+        html += '</tr>';
+    });
+
+    tbody.innerHTML = html;
+}
+
+// ouvre une modale
+function ouvrirModal(id) {
+    document.getElementById(id).classList.add('show');
+}
+
+// ferme une modale
+function fermerModal(id) {
+    document.getElementById(id).classList.remove('show');
+}
+
+// affiche la boite de confirmation
+function afficherConfirmation(message, callback) {
+    document.getElementById('confirm-message').textContent = message;
+    document.getElementById('confirm-btn').onclick = function() {
+        callback();
+        fermerModal('modal-confirm');
+    };
+    ouvrirModal('modal-confirm');
+}
+
+// ferme la modale quand on clique en dehors
+// jai ajouter ca pour que c'est plus pratique
+window.addEventListener('click', function(event) {
+    if (event.target.classList.contains('modal')) {
+        event.target.classList.remove('show');
+    }
+});
+
+// ---- vieux code  ----
+// garder pour reference
+
+// essaie d'exporter en csv mais ca marchai pas
+// function exporterCSV() {
+//     let csv = 'Nom,Prenom,Email,Telephone,Groupe,Statut\n';
+//     stagiaires.forEach(function(s) {
+//         csv += s.nom + ',' + s.prenom + ',' + s.email + ',' + s.telephone + ',' + s.groupe + ',' + s.statut + '\n';
+//     });
+//     let blob = new Blob([csv], { type: 'text/csv' });
+//     window.open(URL.createObjectURL(blob));
+// }
+
+// bug
+// appState.stagiaires.sort(function(a, b) {
+//     return a.nom.localeCompare(b.nom);
+// });
+
+// essaie de dark mode abandonner
+// function toggleDarkMode() {
+//     document.body.style.background = '#1a1a2e';
+//     document.body.style.color = '#e0e0e0';
+// }
+
+// console.log('test si le code charge bien');
+// pour debug
+
+    </script>
+</body>
+</html>
